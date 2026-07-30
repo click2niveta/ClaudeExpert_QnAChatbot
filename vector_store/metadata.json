@@ -1,0 +1,206 @@
+[
+  {
+    "text": "Claude Context Windows and Extended Thinking\n*Summarized from Anthropic's official documentation (platform.claude.com), current as of July 2026.*",
+    "source": "claude_context_and_thinking.md",
+    "heading": "Claude Context Windows and Extended Thinking",
+    "chunk_id": 0
+  },
+  {
+    "text": "What the Context Window Is\nThe context window is all the text a model can reference when generating a response, including the response itself \u2014 a \"working memory,\" distinct from the training corpus. Everything in a request counts toward it: the system prompt, every message (including tool results, images, documents), and tool definitions, plus the output Claude generates (including thinking). As token count grows, accuracy and recall can degrade \u2014 a phenomenon called **context rot** \u2014 so curating what's in context matters as much as how much space is available.",
+    "source": "claude_context_and_thinking.md",
+    "heading": "What the Context Window Is",
+    "chunk_id": 1
+  },
+  {
+    "text": "Context Window Sizes\n- Claude Opus 4.8, Opus 4.7, Opus 4.6, Sonnet 5, Sonnet 4.6: **1M tokens**, available by default with no beta header needed, billed at standard pricing.\n- Claude Fable 5 and Mythos 5: **1M tokens**, up to 128k output tokens per request.\n- Other models (e.g. Sonnet 4.5): **200k tokens**.\n- A single request can include up to 600 images/PDF pages for 1M-context models, or 100 for 200k-context models.",
+    "source": "claude_context_and_thinking.md",
+    "heading": "Context Window Sizes",
+    "chunk_id": 2
+  },
+  {
+    "text": "Context Awareness\nClaude Sonnet 5, Sonnet 4.6, Sonnet 4.5, and Haiku 4.5 have **context awareness** \u2014 they track their remaining token budget throughout a conversation automatically (no setup needed). The API injects a budget tag into the system prompt (e.g. `<budget:token_budget>200000</budget:token_budget>`) and updates it after each tool call (e.g. `<system_warning>Token usage: 35000/200000; 165000 remaining</system_warning>`). Opus 4.7+, Fable 5, and Mythos 5 don't receive these injected tags \u2014 they instead support explicit \"task budgets\" (beta).",
+    "source": "claude_context_and_thinking.md",
+    "heading": "Context Awareness",
+    "chunk_id": 3
+  },
+  {
+    "text": "Managing Long Conversations\n**Server-side compaction** is the primary strategy for context management in long-running conversations \u2014 it automatically summarizes earlier parts of the conversation server-side so it can continue past context limits. Available in beta for Fable 5, Mythos 5, Opus 4.8, Mythos Preview, Opus 4.7, Opus 4.6, Sonnet 5, and Sonnet 4.6. For more targeted control, **context editing** offers tool-result clearing and thinking-block clearing.",
+    "source": "claude_context_and_thinking.md",
+    "heading": "Managing Long Conversations",
+    "chunk_id": 4
+  },
+  {
+    "text": "Overflow Behavior\nIf input alone exceeds the context window, the API returns a 400 error (\"prompt is too long\"). On Claude 4.5+ models, if input + `max_tokens` exceeds the window, the request is still accepted, and if generation actually hits the limit it stops with `stop_reason: \"model_context_window_exceeded\"`. Earlier models return a validation error instead unless you opt in via beta header.",
+    "source": "claude_context_and_thinking.md",
+    "heading": "Overflow Behavior",
+    "chunk_id": 5
+  },
+  {
+    "text": "Extended Thinking (Manual Mode)\nManual extended thinking lets you set a fixed reasoning budget: `thinking: {type: \"enabled\", budget_tokens: N}`. Rules:\n- Minimum `budget_tokens`: 1,024 (API rejects smaller).\n- Must be less than `max_tokens` (thinking tokens count toward `max_tokens`), except with interleaved thinking.\n- Thinking budgets above 32k tokens should use batch processing to avoid timeout/connection issues.\n- The budget is a target, not a strict cap \u2014 actual usage varies; `max_tokens` remains the hard ceiling.\n\n**Deprecation status**: manual extended thinking is deprecated (but functional) on Opus 4.6 and Sonnet 4.6. It's rejected with a 400 error on Opus 4.7, Opus 4.8, Sonnet 5, Fable 5, and Mythos 5 \u2014 these models use **adaptive thinking** instead, where Claude decides whether/how much to think, controlled via an `effort` level (`low`/`medium`/`high`) rather than a token budget.",
+    "source": "claude_context_and_thinking.md",
+    "heading": "Extended Thinking (Manual Mode)",
+    "chunk_id": 6
+  },
+  {
+    "text": "Interleaved Thinking\nLets Claude reason between tool calls within a single turn. Automatic on adaptive-thinking models; requires the `interleaved-thinking-2025-05-14` beta header on Opus 4.5, Sonnet 4.5, and earlier Claude 4 models. Claude Haiku 4.5 does not support it at all.",
+    "source": "claude_context_and_thinking.md",
+    "heading": "Interleaved Thinking",
+    "chunk_id": 7
+  },
+  {
+    "text": "Migrating Manual \u2192 Adaptive Thinking\nRemove `budget_tokens`, set `thinking: {type: \"adaptive\"}`, and control depth via `output_config: {effort: \"high\"}` (matches the API default). Behavioral difference: with adaptive thinking, Claude may skip thinking entirely on easy inputs at lower effort levels, rather than always thinking as manual mode does.",
+    "source": "claude_context_and_thinking.md",
+    "heading": "Migrating Manual \u2192 Adaptive Thinking",
+    "chunk_id": 8
+  },
+  {
+    "text": "Claude Models Overview\n*Summarized from Anthropic's official documentation (platform.claude.com), current as of July 2026.*",
+    "source": "claude_models_overview.md",
+    "heading": "Claude Models Overview",
+    "chunk_id": 0
+  },
+  {
+    "text": "Choosing a Model\nAnthropic recommends starting with **Claude Opus 4.8** for complex agentic coding and enterprise work. For workloads needing the absolute highest capability, **Claude Fable 5** is the top-tier option. All current Claude models support text and image input, text output, multilingual use, and vision. Models are available via the Claude API, Amazon Bedrock, Google Cloud, and Microsoft Foundry.",
+    "source": "claude_models_overview.md",
+    "heading": "Choosing a Model",
+    "chunk_id": 1
+  },
+  {
+    "text": "Latest Model Lineup\n| Model | API ID | Description | Pricing (input/output per MTok) |\n|---|---|---|---|\n| Claude Fable 5 | `claude-fable-5` | Next-gen intelligence for long-running agents | $10 / $50 |\n| Claude Opus 4.8 | `claude-opus-4-8` | Complex agentic coding and enterprise work | $5 / $25 |\n| Claude Sonnet 5 | `claude-sonnet-5` | Best combination of speed and intelligence | $3 / $15 (intro pricing $2/$10 through Aug 31, 2026) |\n| Claude Haiku 4.5 | `claude-haiku-4-5-20251001` | Fastest model with near-frontier intelligence | $1 / $5 |\n\nThere is also **Claude Mythos 5** (`claude-mythos-5`), which shares Fable 5's specs and pricing but is invitation-only, offered through Project Glasswing for defensive cybersecurity workflows \u2014 no self-serve sign-up.",
+    "source": "claude_models_overview.md",
+    "heading": "Latest Model Lineup",
+    "chunk_id": 2
+  },
+  {
+    "text": "Context Windows and Output Limits\n- Claude Fable 5, Opus 4.8, Sonnet 5: **1M token context window**, up to 128k output tokens per request.\n- Claude Haiku 4.5: **200k token context window**, up to 64k output tokens.\n- On the Message Batches API, several models (Opus 4.8, 4.7, 4.6, Sonnet 5, Sonnet 4.6) support up to 300k output tokens using a beta header.",
+    "source": "claude_models_overview.md",
+    "heading": "Context Windows and Output Limits",
+    "chunk_id": 3
+  },
+  {
+    "text": "Knowledge Cutoffs\n- Claude Fable 5, Opus 4.8, Sonnet 5: reliable knowledge cutoff January 2026, training data cutoff January 2026.\n- Claude Haiku 4.5: reliable knowledge cutoff February 2025, training data cutoff July 2025.\n\n\"Reliable knowledge cutoff\" is the date through which a model's knowledge is most extensive and reliable; \"training data cutoff\" is the broader range of training data used \u2014 these can differ.",
+    "source": "claude_models_overview.md",
+    "heading": "Knowledge Cutoffs",
+    "chunk_id": 4
+  },
+  {
+    "text": "Thinking Support\n- Claude Fable 5, Opus 4.8, Sonnet 5: do **not** support manual extended thinking (`thinking.type: \"enabled\"`), but support **adaptive thinking**, which is always on for Fable 5 and optional for Opus 4.8/Sonnet 5.\n- Claude Haiku 4.5: supports manual extended thinking, not adaptive thinking.",
+    "source": "claude_models_overview.md",
+    "heading": "Thinking Support",
+    "chunk_id": 5
+  },
+  {
+    "text": "Model IDs and Versioning\nEvery Claude model ID is a pinned snapshot \u2014 not an evergreen pointer, even for dateless IDs starting with the Claude 4.6 generation onward. Models with a date suffix (e.g. `-20250929`) are fixed to that release. For older models, the \"API alias\" is a convenience pointer that resolves to a dated model ID.",
+    "source": "claude_models_overview.md",
+    "heading": "Model IDs and Versioning",
+    "chunk_id": 6
+  },
+  {
+    "text": "Legacy Models\nOlder models still available include Claude Opus 4.7, Opus 4.6, Sonnet 4.6, Sonnet 4.5, Opus 4.5, and Opus 4.1 (deprecated \u2014 retires August 5, 2026, migrate to Opus 4.8). Pricing for legacy Opus models is generally $5/$25 per MTok (Opus 4.1 was priced higher at $15/$75). Legacy Sonnet models are $3/$15 per MTok.",
+    "source": "claude_models_overview.md",
+    "heading": "Legacy Models",
+    "chunk_id": 7
+  },
+  {
+    "text": "Programmatic Model Info\nYou can query model capabilities and token limits via the Models API, which returns `max_input_tokens`, `max_tokens`, and a `capabilities` object for every available model.",
+    "source": "claude_models_overview.md",
+    "heading": "Programmatic Model Info",
+    "chunk_id": 8
+  },
+  {
+    "text": "Claude API Rate Limits\n*Summarized from Anthropic's official documentation (platform.claude.com), current as of July 2026.*",
+    "source": "claude_rate_limits.md",
+    "heading": "Claude API Rate Limits",
+    "chunk_id": 0
+  },
+  {
+    "text": "Two Kinds of Limits\n1. **Spend limits** \u2014 maximum monthly cost an organization can incur.\n2. **Rate limits** \u2014 maximum API requests over a defined period, measured in requests per minute (RPM), input tokens per minute (ITPM), and output tokens per minute (OTPM), set per model class.\n\nLimits are enforced at the organization level using a **token bucket algorithm** \u2014 capacity replenishes continuously rather than resetting at fixed intervals. Exceeding a limit returns an HTTP 429 error with a `retry-after` header.",
+    "source": "claude_rate_limits.md",
+    "heading": "Two Kinds of Limits",
+    "chunk_id": 1
+  },
+  {
+    "text": "Usage Tiers and Monthly Spend Caps\n| Tier | Monthly Spend Cap |\n|---|---|\n| Start | $500 USD |\n| Build | $1,000 USD |\n| Scale | $200,000 USD |\n| Custom | No cap \u2014 arranged with account team |\n\nOrganizations move up tiers automatically based on usage history and account standing. New orgs may start below standard limits while account history builds.",
+    "source": "claude_rate_limits.md",
+    "heading": "Usage Tiers and Monthly Spend Caps",
+    "chunk_id": 2
+  },
+  {
+    "text": "Rate Limits by Tier (Messages API, per model)\n**Start tier**: 1,000 RPM across all models. Opus/Sonnet/Haiku 4.x models get 2,000,000 ITPM / 400,000 OTPM; Claude Fable 5 gets 500,000 ITPM / 100,000 OTPM.\n\n**Build tier**: Claude Fable 5 gets 2,000 RPM, 1,500,000 ITPM, 300,000 OTPM. Opus/Sonnet/Haiku 4.x get 5,000 RPM, 5,000,000 ITPM, 1,000,000 OTPM.\n\n**Scale tier**: Claude Fable 5 gets 4,000 RPM, 4,000,000 ITPM, 800,000 OTPM. Opus/Sonnet/Haiku 4.x get 10,000 RPM, 10,000,000 ITPM, 2,000,000 OTPM.\n\nNote: Opus rate limits apply as a *combined* total across Opus 4.8/4.7/4.6/4.5 traffic. Sonnet 4.x limits combine Sonnet 4.6 and 4.5 traffic, but Claude Sonnet 5 has its own separate limit.",
+    "source": "claude_rate_limits.md",
+    "heading": "Rate Limits by Tier (Messages API, per model)",
+    "chunk_id": 3
+  },
+  {
+    "text": "Cache-Aware ITPM (Important Nuance)\nFor most Claude models, **only uncached input tokens count toward ITPM**. Specifically:\n- `input_tokens` (tokens after the last cache breakpoint) \u2014 counts toward ITPM\n- `cache_creation_input_tokens` \u2014 counts toward ITPM\n- `cache_read_input_tokens` \u2014 does **not** count toward ITPM (except for Claude Haiku 3.5, which does count it)\n\nExample: with a 2,000,000 ITPM limit and 80% cache hit rate, you could effectively process 10,000,000 total input tokens/minute, since cached tokens are \"free\" from a rate-limit perspective. This makes prompt caching a key lever for increasing effective throughput.\n\nOTPM is evaluated in real time based on actual output tokens generated \u2014 `max_tokens` does not factor into the OTPM calculation, so setting a high `max_tokens` has no rate-limit downside.",
+    "source": "claude_rate_limits.md",
+    "heading": "Cache-Aware ITPM (Important Nuance)",
+    "chunk_id": 4
+  },
+  {
+    "text": "Message Batches API Limits\nSeparate limits apply, shared across all models. Start tier: 1,000 RPM, 200,000 batch requests in the processing queue, 100,000 max per batch. Build tier: 2,000 RPM, 300,000 queue. Scale tier: 4,000 RPM, 500,000 queue.",
+    "source": "claude_rate_limits.md",
+    "heading": "Message Batches API Limits",
+    "chunk_id": 5
+  },
+  {
+    "text": "Response Headers\nEvery API response includes headers showing current rate limit status: `anthropic-ratelimit-requests-limit/remaining/reset`, and equivalent headers for tokens, input-tokens, and output-tokens. The `anthropic-ratelimit-tokens-*` headers reflect whichever limit is currently most restrictive (e.g. a workspace-level cap if one applies).",
+    "source": "claude_rate_limits.md",
+    "heading": "Response Headers",
+    "chunk_id": 6
+  },
+  {
+    "text": "Workspace-Level Limits\nOrganizations can set custom, lower spend/rate limits per workspace (except the default workspace) to prevent one workspace from consuming a disproportionate share of the org's total limit. Unused workspace capacity remains available to other workspaces. Org-wide limits always apply as a hard ceiling regardless of how workspace limits sum up.",
+    "source": "claude_rate_limits.md",
+    "heading": "Workspace-Level Limits",
+    "chunk_id": 7
+  },
+  {
+    "text": "Tool Use with Claude\n*Summarized from Anthropic's official documentation (platform.claude.com), current as of July 2026.*",
+    "source": "claude_tool_use.md",
+    "heading": "Tool Use with Claude",
+    "chunk_id": 0
+  },
+  {
+    "text": "What Tool Use Is\nTool use lets Claude call functions that you define or that Anthropic provides. Claude decides when to call a tool based on the user's request and the tool's description, then returns a structured call. Your application executes **client tools**; Anthropic executes **server tools** on its own infrastructure.",
+    "source": "claude_tool_use.md",
+    "heading": "What Tool Use Is",
+    "chunk_id": 1
+  },
+  {
+    "text": "Client Tools vs Server Tools\n- **Client tools** run in your application. This includes tools you define yourself, plus Anthropic-schema tools like `bash` and `text_editor` where Anthropic publishes the schema but your app still executes the call. Claude responds with `stop_reason: \"tool_use\"` and one or more `tool_use` content blocks; your code executes the operation and sends back a `tool_result` block.\n- **Server tools** \u2014 such as `web_search`, `web_fetch`, `code_execution`, and `tool_search` \u2014 run entirely on Anthropic's infrastructure. You receive results directly without writing handler code.",
+    "source": "claude_tool_use.md",
+    "heading": "Client Tools vs Server Tools",
+    "chunk_id": 2
+  },
+  {
+    "text": "The Round Trip (Client Tools)\n1. You send a request defining a tool via `input_schema` (JSON Schema: type, properties, required fields).\n2. Claude replies with a `tool_use` block naming the tool and its arguments.\n3. Your code executes the tool and sends the result back as a `tool_result` block in a follow-up request, along with the full prior conversation.\n4. Claude uses the result to produce its final text answer.\n\nExample tool definition shape:\n```json\n{\n  \"name\": \"get_weather\",\n  \"description\": \"Get the current weather for a given location.\",\n  \"input_schema\": {\n    \"type\": \"object\",\n    \"properties\": {\n      \"location\": {\"type\": \"string\", \"description\": \"City and state, e.g. San Francisco, CA\"}\n    },\n    \"required\": [\"location\"]\n  }\n}\n```",
+    "source": "claude_tool_use.md",
+    "heading": "The Round Trip (Client Tools)",
+    "chunk_id": 3
+  },
+  {
+    "text": "When Claude Calls a Tool\nWith the default `tool_choice: {\"type\": \"auto\"}`, Claude decides per turn whether to call a tool or answer directly \u2014 it calls a tool when the request matches the tool's described capability and the answer isn't already in context. This behavior is steerable via system prompt instructions (e.g. \"Always call a tool first before responding\" increases tool use; \"Use your judgment\" keeps it conservative). To force tool use rather than rely on prompting, set `tool_choice` explicitly. Adding `strict: true` to a tool definition guarantees Claude's calls conform exactly to your schema.\n\n**Missing parameters:** If a required parameter is missing from the user's prompt, Claude Opus is more likely to recognize this and ask for it. Claude Sonnet might ask, or might infer/guess a reasonable value instead \u2014 this behavior is not guaranteed, especially for ambiguous prompts or less capable models.",
+    "source": "claude_tool_use.md",
+    "heading": "When Claude Calls a Tool",
+    "chunk_id": 4
+  },
+  {
+    "text": "Categories of Tools\n- **Your own tools** \u2014 you write the schema, your app executes each call.\n- **Anthropic-schema client tools** \u2014 Anthropic publishes the schema and trains Claude on it, but your app still executes the call: memory tool, bash tool, text editor tool, computer use tool.\n- **Server tools** \u2014 run on Anthropic's infrastructure with no handler code needed: web search, web fetch, code execution, advisor tool, tool search tool, MCP connector.",
+    "source": "claude_tool_use.md",
+    "heading": "Categories of Tools",
+    "chunk_id": 5
+  },
+  {
+    "text": "Pricing\nTool use requests are priced by: (1) total input tokens including the `tools` parameter, (2) output tokens generated, (3) for server-side tools, additional usage-based charges (e.g. web search charges per search performed). Using `tools` at all adds a special system prompt; the token overhead varies by model and by whether `tool_choice` is `auto`/`none` vs `any`/`tool` \u2014 for example, Claude Opus 4.8 adds 290 tokens for auto/none and 410 tokens for any/tool. If no tools are provided and tool_choice is `none`, there's no additional overhead.",
+    "source": "claude_tool_use.md",
+    "heading": "Pricing",
+    "chunk_id": 6
+  },
+  {
+    "text": "Parallel Tool Use and MCP\nClaude can call several tools at once (parallel tool use), or you can restrict it to one call per turn with `disable_parallel_tool_use: true`. For connecting to Model Context Protocol (MCP) servers, use the MCP connector rather than building a custom MCP client.",
+    "source": "claude_tool_use.md",
+    "heading": "Parallel Tool Use and MCP",
+    "chunk_id": 7
+  }
+]
